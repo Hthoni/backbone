@@ -690,8 +690,36 @@ document.querySelectorAll("nav button").forEach(b => {
     document.querySelectorAll(".aba").forEach(x => x.classList.remove("on"));
     b.classList.add("on");
     $("aba-" + b.dataset.aba).classList.add("on");
+    carregarAbaSeNecessario(b.dataset.aba);
   };
 });
+
+/* Cada aba busca seus dados só quando é aberta (e de novo se passou mais de 60 s).
+   Antes, ao abrir o painel todas as abas carregavam juntas e o servidor engasgava. */
+const ABA_CARGAS = {
+  consumidores: [() => carregarConsumidores()],
+  push:         [() => pmCarregar()],
+  config:       [() => carregarConfig(), () => carregarBloqueados()],
+  bares:        [() => carregarBares()],
+  garcons:      [() => carregarGarcons()],
+  gestores:     [() => carregarGestores()],
+  admins:       [() => carregarAdmins()],
+  colabs:       [() => carregarColabs()],
+  arvores:      [() => carregarArvores()],
+  mensagens:    [() => carregarMensagens()],
+  reembolsos:   [() => carregarReembolsos()],
+};
+const abaCarregadaEm = {};
+let baresPronto = Promise.resolve();
+function carregarAbaSeNecessario(nome, forcar){
+  const cargas = ABA_CARGAS[nome];
+  if(!cargas) return;
+  const agora = Date.now();
+  if(!forcar && abaCarregadaEm[nome] && agora - abaCarregadaEm[nome] < 60000) return;
+  abaCarregadaEm[nome] = agora;
+  // a lista de bares alimenta os menus de várias abas: espera ela primeiro
+  baresPronto.then(() => cargas.forEach(f => f()));
+}
 
 function irParaAba(nomeAba){
   document.querySelectorAll("nav button").forEach(x => x.classList.remove("on"));
@@ -699,6 +727,7 @@ function irParaAba(nomeAba){
   const botao = document.querySelector('nav button[data-aba="' + nomeAba + '"]');
   if(botao) botao.classList.add("on");
   $("aba-" + nomeAba).classList.add("on");
+  carregarAbaSeNecessario(nomeAba);
 }
 
 /* ── sócios ── */
@@ -2215,15 +2244,9 @@ async function desbloquear(tel, bar){
 }
 
 /* ── início ── */
-carregarBares().then(() => { carregarConsumidores(); carregarGestores(); carregarColabs(); });
-carregarAdmins();
-carregarConfig();
-carregarBloqueados();
-carregarGarcons();
-pmCarregar();
-carregarArvores();
-carregarMensagens();
-carregarReembolsos();
+baresPronto = carregarBares();
+abaCarregadaEm.bares = Date.now();
+carregarAbaSeNecessario("consumidores");
 </script>
 
 <div id="modal">
