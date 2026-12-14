@@ -166,10 +166,10 @@
 </header>
 
 <nav>
-  <button class="on" data-aba="consumidores">Sócios</button>
+  <button data-aba="consumidores">Sócios</button>
   <button data-aba="push">Push</button>
   <button data-aba="config">Configuração</button>
-  <button data-aba="bares">Bares</button>
+  <button class="on" data-aba="bares">Bares</button>
   <button data-aba="garcons">Garçons</button>
   <button data-aba="gestores">Gestores</button>
   <button data-aba="admins">Admins</button>
@@ -182,7 +182,7 @@
 <main>
 
 <!-- ══ SÓCIOS ══ -->
-<section class="aba on" id="aba-consumidores">
+<section class="aba" id="aba-consumidores">
   <h2>Sócios</h2>
   <div class="linha">
     <div style="max-width:280px">
@@ -305,7 +305,7 @@
 </section>
 
 <!-- ══ BARES ══ -->
-<section class="aba" id="aba-bares">
+<section class="aba on" id="aba-bares">
   <h2>Bares</h2>
   <div class="linha">
     <div style="max-width:200px">
@@ -2246,7 +2246,6 @@ async function desbloquear(tel, bar){
 /* ── início ── */
 baresPronto = carregarBares();
 abaCarregadaEm.bares = Date.now();
-carregarAbaSeNecessario("consumidores");
 </script>
 
 <div id="modal">
